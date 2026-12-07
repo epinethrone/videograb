@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://epinethrone.github.io/videograb/sitemap.xml

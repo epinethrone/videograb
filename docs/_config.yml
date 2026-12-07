@@ -1,0 +1,5 @@
+title: VideoGrab - Safari video downloader for Mac
+description: VideoGrab is a Safari extension for macOS that downloads videos as MP4 or audio as MP3 from YouTube and any yt-dlp supported site, one click from the Safari toolbar.
+theme: jekyll-theme-cayman
+plugins:
+  - jekyll-seo-tag

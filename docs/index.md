@@ -1,3 +1,8 @@
+---
+title: VideoGrab - Safari video downloader for Mac
+description: Download videos as MP4 or audio as MP3 straight from Safari on your Mac. One click in the toolbar, powered by yt-dlp. Works with YouTube, Vimeo, X, Twitch and hundreds of other sites.
+---
+
 # VideoGrab
 
 Download videos and audio straight from Safari on your Mac. One click on the
