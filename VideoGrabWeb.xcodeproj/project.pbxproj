@@ -8,17 +8,10 @@
 
 /* Begin PBXBuildFile section */
 		C8B9605F30C6470E00ED5E99 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8B9605E30C6470E00ED5E99 /* AppDelegate.swift */; };
-		C8B9606330C6470E00ED5E99 /* Main.html in Resources */ = {isa = PBXBuildFile; fileRef = C8B9606130C6470E00ED5E99 /* Main.html */; };
-		C8B9606530C6470E00ED5E99 /* Icon.png in Resources */ = {isa = PBXBuildFile; fileRef = C8B9606430C6470E00ED5E99 /* Icon.png */; };
-		C8B9606730C6470E00ED5E99 /* Style.css in Resources */ = {isa = PBXBuildFile; fileRef = C8B9606630C6470E00ED5E99 /* Style.css */; };
-		C8B9606930C6470E00ED5E99 /* Script.js in Resources */ = {isa = PBXBuildFile; fileRef = C8B9606830C6470E00ED5E99 /* Script.js */; };
-		C8B9606B30C6470E00ED5E99 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8B9606A30C6470E00ED5E99 /* ViewController.swift */; };
-		C8B9606E30C6470E00ED5E99 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = C8B9606C30C6470E00ED5E99 /* Main.storyboard */; };
 		C8B9607030C6470F00ED5E99 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C8B9606F30C6470F00ED5E99 /* Assets.xcassets */; };
 		A10000000000000000000010 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000F /* AppIcon.icns */; };
 		C8B9607730C6470F00ED5E99 /* VideoGrabWeb Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C8B9607630C6470F00ED5E99 /* VideoGrabWeb Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		C8B9607C30C6470F00ED5E99 /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8B9607B30C6470F00ED5E99 /* SafariWebExtensionHandler.swift */; };
-		C8B9608A30C6470F00ED5E99 /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = C8B9608830C6470F00ED5E99 /* background.js */; };
 		C8B9608B30C6470F00ED5E99 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = C8B9608930C6470F00ED5E99 /* manifest.json */; };
 		A10000000000000000000002 /* popup.html in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000001 /* popup.html */; };
 		A10000000000000000000004 /* popup.js in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000003 /* popup.js */; };
@@ -54,19 +47,12 @@
 /* Begin PBXFileReference section */
 		C8B9605B30C6470E00ED5E99 /* VideoGrabWeb.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VideoGrabWeb.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C8B9605E30C6470E00ED5E99 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
-		C8B9606230C6470E00ED5E99 /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = Base; path = Base.lproj/Main.html; sourceTree = "<group>"; };
-		C8B9606430C6470E00ED5E99 /* Icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Icon.png; sourceTree = "<group>"; };
-		C8B9606630C6470E00ED5E99 /* Style.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = Style.css; sourceTree = "<group>"; };
-		C8B9606830C6470E00ED5E99 /* Script.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = Script.js; sourceTree = "<group>"; };
-		C8B9606A30C6470E00ED5E99 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
-		C8B9606D30C6470E00ED5E99 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		C8B9606F30C6470F00ED5E99 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A1000000000000000000000F /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = file.icns; path = AppIcon.icns; sourceTree = "<group>"; };
 		C8B9607130C6470F00ED5E99 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		C8B9607630C6470F00ED5E99 /* VideoGrabWeb Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "VideoGrabWeb Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		C8B9607B30C6470F00ED5E99 /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
 		C8B9607D30C6470F00ED5E99 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		C8B9608830C6470F00ED5E99 /* background.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = background.js; path = Resources/background.js; sourceTree = "<group>"; };
 		C8B9608930C6470F00ED5E99 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = manifest.json; path = Resources/manifest.json; sourceTree = "<group>"; };
 		A10000000000000000000001 /* popup.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = popup.html; path = Resources/popup.html; sourceTree = "<group>"; };
 		A10000000000000000000003 /* popup.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = popup.js; path = Resources/popup.js; sourceTree = "<group>"; };
@@ -113,8 +99,6 @@
 			isa = PBXGroup;
 			children = (
 				C8B9605E30C6470E00ED5E99 /* AppDelegate.swift */,
-				C8B9606A30C6470E00ED5E99 /* ViewController.swift */,
-				C8B9606C30C6470E00ED5E99 /* Main.storyboard */,
 				C8B9606F30C6470F00ED5E99 /* Assets.xcassets */,
 				A1000000000000000000000F /* AppIcon.icns */,
 				C8B9607130C6470F00ED5E99 /* Info.plist */,
@@ -126,10 +110,6 @@
 		C8B9606030C6470E00ED5E99 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				C8B9606130C6470E00ED5E99 /* Main.html */,
-				C8B9606430C6470E00ED5E99 /* Icon.png */,
-				C8B9606630C6470E00ED5E99 /* Style.css */,
-				C8B9606830C6470E00ED5E99 /* Script.js */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -147,7 +127,6 @@
 		C8B9608730C6470F00ED5E99 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				C8B9608830C6470F00ED5E99 /* background.js */,
 				C8B9608930C6470F00ED5E99 /* manifest.json */,
 				A10000000000000000000001 /* popup.html */,
 				A10000000000000000000003 /* popup.js */,
@@ -240,20 +219,14 @@
 		C8B9605930C6470E00ED5E99 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
-				C8B9606530C6470E00ED5E99 /* Icon.png in Resources */,
-				C8B9606E30C6470E00ED5E99 /* Main.storyboard in Resources */,
-				C8B9606930C6470E00ED5E99 /* Script.js in Resources */,
-				C8B9606330C6470E00ED5E99 /* Main.html in Resources */,
 				C8B9607030C6470F00ED5E99 /* Assets.xcassets in Resources */,
 				A10000000000000000000010 /* AppIcon.icns in Resources */,
-				C8B9606730C6470E00ED5E99 /* Style.css in Resources */,
 			);
 		};
 		C8B9607430C6470F00ED5E99 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
 				C8B9608B30C6470F00ED5E99 /* manifest.json in Resources */,
-				C8B9608A30C6470F00ED5E99 /* background.js in Resources */,
 				A10000000000000000000002 /* popup.html in Resources */,
 				A10000000000000000000004 /* popup.js in Resources */,
 				A10000000000000000000006 /* icon-16.png in Resources */,
@@ -269,7 +242,6 @@
 		C8B9605730C6470E00ED5E99 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			files = (
-				C8B9606B30C6470E00ED5E99 /* ViewController.swift in Sources */,
 				C8B9605F30C6470E00ED5E99 /* AppDelegate.swift in Sources */,
 			);
 		};
@@ -290,22 +262,6 @@
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
-		C8B9606130C6470E00ED5E99 /* Main.html */ = {
-			isa = PBXVariantGroup;
-			children = (
-				C8B9606230C6470E00ED5E99 /* Base */,
-			);
-			name = Main.html;
-			sourceTree = "<group>";
-		};
-		C8B9606C30C6470E00ED5E99 /* Main.storyboard */ = {
-			isa = PBXVariantGroup;
-			children = (
-				C8B9606D30C6470E00ED5E99 /* Base */,
-			);
-			name = Main.storyboard;
-			sourceTree = "<group>";
-		};
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
@@ -514,7 +470,6 @@
 				INFOPLIST_FILE = VideoGrabWeb/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = VideoGrab;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				INFOPLIST_KEY_NSMainStoryboardFile = Main;
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				INFOPLIST_KEY_NSViewGestureRecognizerIsExclusive = NO;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -557,7 +512,6 @@
 				INFOPLIST_FILE = VideoGrabWeb/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = VideoGrab;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				INFOPLIST_KEY_NSMainStoryboardFile = Main;
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				INFOPLIST_KEY_NSViewGestureRecognizerIsExclusive = NO;
 				LD_RUNPATH_SEARCH_PATHS = (

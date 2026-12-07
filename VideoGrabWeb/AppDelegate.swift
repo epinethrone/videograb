@@ -4,6 +4,13 @@ import UserNotifications
 @main
 class AppDelegate: NSObject, NSApplicationDelegate {
 
+    // No storyboard: wire the delegate ourselves, then run the event loop.
+    static func main() {
+        let app = NSApplication.shared
+        app.delegate = AppDelegate()
+        app.run()
+    }
+
     // Retained so the menu bar item does not disappear.
     private var statusItem: NSStatusItem?
 
@@ -202,6 +209,9 @@ final class Downloader: NSObject {
         }
         if text.contains("requested format is not available") {
             return "That quality isn't available for this video. Try Best."
+        }
+        if text.contains("no video formats found") {
+            return "No downloadable video found. The site may require a sign-in, which VideoGrab doesn't support."
         }
         if text.contains("ffmpeg") && text.contains("not found") {
             return "FFmpeg is missing, so the file could not be finished."
@@ -427,9 +437,11 @@ final class Downloader: NSObject {
                     let selector: String
                     if isHLS {
                         // HLS manifests carry one combined stream per quality.
-                        selector = cap > 0 ? "b[height<=\(cap)]/b" : "b"
+                        // Portrait videos are taller than their quality number,
+                        // so also try the width cap before falling back to best.
+                        selector = cap > 0 ? "b[height<=\(cap)]/b[width<=\(cap)]/b" : "b"
                     } else if cap > 0 {
-                        selector = "bv*[height<=\(cap)][vcodec^=avc1]+ba[acodec^=mp4a]/bv*[height<=\(cap)][ext=mp4]+ba[ext=m4a]/b[height<=\(cap)]"
+                        selector = "bv*[height<=\(cap)][vcodec^=avc1]+ba[acodec^=mp4a]/bv*[height<=\(cap)][ext=mp4]+ba[ext=m4a]/bv*[width<=\(cap)][vcodec^=avc1]+ba[acodec^=mp4a]/b[height<=\(cap)]/b[width<=\(cap)]/b"
                     } else {
                         selector = "bv*[vcodec^=avc1]+ba[acodec^=mp4a]/bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b"
                     }
