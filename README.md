@@ -23,6 +23,13 @@ VideoGrab
 Downloads land in `~/Downloads/VideoGrab`, named after the video title, and a
 `last-run.log` next to them holds the full yt-dlp output for debugging.
 
+## What it looks like
+
+![VideoGrab toolbar popup](docs/screenshot.png)
+
+The popup offers a one-click MP4 video download or an MP3 audio download of the
+current page, and lists recent downloads below.
+
 ## Requirements
 
 - macOS with Safari
