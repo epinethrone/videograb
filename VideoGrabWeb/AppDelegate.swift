@@ -227,6 +227,71 @@ final class Downloader: NSObject {
             .first?.0
     }
 
+    // MARK: - embedded manifest fallback
+
+    private static func firstCapture(_ pattern: String, in text: String) -> String? {
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return nil }
+        let match = regex.firstMatch(in: text, options: [], range: NSRange(text.startIndex..., in: text))
+        guard let match, let range = Range(match.range(at: match.numberOfRanges > 1 ? 1 : 0), in: text) else { return nil }
+        return String(text[range])
+    }
+
+    private static func htmlUnescape(_ text: String) -> String {
+        var result = text
+        let entities: [String: String] = [
+            "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": "\"", "&#39;": "'", "&apos;": "'",
+        ]
+        for (entity, char) in entities { result = result.replacingOccurrences(of: entity, with: char) }
+        if let regex = try? NSRegularExpression(pattern: "&#x([0-9a-fA-F]+);") {
+            let ns = result as NSString
+            let matches = regex.matches(in: result, range: NSRange(location: 0, length: ns.length)).reversed()
+            for m in matches {
+                if let r = Range(m.range(at: 1), in: result), let code = Int(String(result[r]), radix: 16),
+                   let scalar = Unicode.Scalar(code) {
+                    result = (result as NSString).replacingCharacters(in: m.range, with: String(Character(scalar)))
+                }
+            }
+        }
+        return result
+    }
+
+    private static func sanitizeFilename(_ text: String) -> String {
+        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: " .-_()[]'&+,!"))
+        var name = String(String.UnicodeScalarView(text.unicodeScalars.filter { allowed.contains($0) }))
+        name = name.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: ".")))
+        if name.isEmpty { name = "video" }
+        if name.count > 120 { name = String(name.prefix(120)) }
+        return name
+    }
+
+    /// Some sites serve stream URLs that yt-dlp cannot decode, but the video
+    /// page still embeds a signed HLS master manifest as a link tag. When the
+    /// direct extraction fails we read the page ourselves and return that
+    /// manifest plus the page title, so yt-dlp's generic extractor can retry
+    /// against the manifest URL instead of the page.
+    private static func embeddedManifestSource(for pageURL: URL) -> (manifest: String, title: String)? {
+        var request = URLRequest(url: pageURL, timeoutInterval: 20)
+        request.setValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", forHTTPHeaderField: "User-Agent")
+        request.setValue("text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", forHTTPHeaderField: "Accept")
+        request.setValue("en-US,en;q=0.9", forHTTPHeaderField: "Accept-Language")
+        let semaphore = DispatchSemaphore(value: 0)
+        var found: (String, String)?
+        URLSession.shared.dataTask(with: request) { data, response, error in
+            defer { semaphore.signal() }
+            guard let data,
+                  let html = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) else { return }
+            let manifest = firstCapture(#"<link[^>]+href=\"(https://[^\"]+\.m3u8)\"[^>]*>"#, in: html)
+                ?? firstCapture(#"(https://[^\"]+\.m3u8)"#, in: html)
+            guard let manifest else { return }
+            let rawTitle = firstCapture(#"<meta[^>]*property=\"og:title\"[^>]*content=\"([^\"]*)\""#, in: html)
+                ?? firstCapture("<title>([^<]*)</title>", in: html)
+                ?? "video"
+            found = (manifest, htmlUnescape(rawTitle))
+        }.resume()
+        _ = semaphore.wait(timeout: .now() + 25)
+        return found
+    }
+
     func download(_ url: URL, format: String = "mp4", quality: String = "best", audioFormat: String = "mp3") {
         let dir = Downloader.downloadsDir
         try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
@@ -256,99 +321,124 @@ final class Downloader: NSObject {
                 self.notify("VideoGrab", "FFmpeg was not found. Install it to create MP3 and merged MP4 files.")
                 return
             }
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: ytDlpPath)
-            var arguments = [
-                "-P", "home:\(dir)", "-P", "temp:\(dir)/.tmp",
-                // Name the file "Title.ext": no "[videoId]" suffix, no merge id.
-                "-o", "%(title)s.%(ext)s",
-                // --newline + --progress: progress lines even though stdout is a pipe.
-                "--no-playlist", "--newline", "--progress",
-                "--ffmpeg-location", ffmpegDirectory,
-                "--no-keep-video", "--no-write-info-json", "--no-write-thumbnail",
-                "--no-write-subs", "--no-write-auto-subs",
-            ]
-            if audioOnly {
-                arguments += ["-x", "--audio-format", audioExt, "--audio-quality", "0"]
-            } else {
-                // Height-capped selector: same codec preference, capped at the
-                // requested quality; "best" keeps the original maximum.
-                let cap = Int(quality) ?? 0
-                let selector: String
-                if cap > 0 {
-                    selector = "bv*[height<=\(cap)][vcodec^=avc1]+ba[acodec^=mp4a]/bv*[height<=\(cap)][ext=mp4]+ba[ext=m4a]/b[height<=\(cap)]"
-                } else {
-                    selector = "bv*[vcodec^=avc1]+ba[acodec^=mp4a]/bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b"
-                }
-                arguments += ["-f", selector, "--merge-output-format", "mp4"]
-            }
-            arguments.append(url.absoluteString)
-            process.arguments = arguments
-
-            let outputPipe = Pipe()
-            process.standardOutput = outputPipe
-            process.standardError = outputPipe
             var logHandle = FileHandle(forWritingAtPath: logPath)
 
-            var lastStateWrite = Date.distantPast
-            let stateQueue = DispatchQueue(label: "videograb.state")
-            let tailLock = NSLock()
-            var tailBuffer = ""
-            outputPipe.fileHandleForReading.readabilityHandler = { handle in
-                let data = handle.availableData
-                guard !data.isEmpty else { return }
-                logHandle?.write(data)
-                guard let text = String(data: data, encoding: .utf8) else { return }
-                tailLock.lock()
-                tailBuffer += text
-                if tailBuffer.count > 8000 { tailBuffer = String(tailBuffer.suffix(8000)) }
-                tailLock.unlock()
-                for line in text.split(separator: "\n") {
-                    // yt-dlp progress lines look like: [download]  42.3% of ~ 12.3MiB at ...
-                    if line.contains("[download]") && line.contains("%"),
-                       let range = line.range(of: "[0-9]+(?:\\.[0-9]+)?%", options: .regularExpression),
-                       let pct = Double(line[range].dropLast()) {
-                        let now = Date()
-                        if now.timeIntervalSince(lastStateWrite) > 0.25 {
-                            lastStateWrite = now
-                            stateQueue.async {
-                                self.writeState(["id": id, "format": format, "url": url.absoluteString,
-                                                 "status": "downloading", "progress": pct,
-                                                 "file": NSNull(), "error": NSNull()])
+            // One yt-dlp pass against a target (page URL or manifest URL).
+            // Returns whether it succeeded, plus the captured output tail so
+            // the caller can classify the failure.
+            let attempt: (String, String?, Bool) -> (ok: Bool, tail: String) = { target, fixedTitle, isHLS in
+                let process = Process()
+                process.executableURL = URL(fileURLWithPath: ytDlpPath)
+                let outputTemplate: String
+                if let fixedTitle {
+                    outputTemplate = dir + "/" + Downloader.sanitizeFilename(fixedTitle) + ".%(ext)s"
+                } else {
+                    // Name the file "Title.ext": no "[videoId]" suffix, no merge id.
+                    outputTemplate = "%(title)s.%(ext)s"
+                }
+                var arguments = [
+                    "-P", "home:\(dir)", "-P", "temp:\(dir)/.tmp",
+                    "-o", outputTemplate,
+                    // --newline + --progress: progress lines even though stdout is a pipe.
+                    "--no-playlist", "--newline", "--progress",
+                    "--ffmpeg-location", ffmpegDirectory,
+                    "--no-keep-video", "--no-write-info-json", "--no-write-thumbnail",
+                    "--no-write-subs", "--no-write-auto-subs",
+                ]
+                if audioOnly {
+                    arguments += ["-x", "--audio-format", audioExt, "--audio-quality", "0"]
+                } else {
+                    // Height-capped selector: same codec preference, capped at the
+                    // requested quality; "best" keeps the original maximum.
+                    let cap = Int(quality) ?? 0
+                    let selector: String
+                    if isHLS {
+                        // HLS manifests carry one combined stream per quality.
+                        selector = cap > 0 ? "b[height<=\(cap)]/b" : "b"
+                    } else if cap > 0 {
+                        selector = "bv*[height<=\(cap)][vcodec^=avc1]+ba[acodec^=mp4a]/bv*[height<=\(cap)][ext=mp4]+ba[ext=m4a]/b[height<=\(cap)]"
+                    } else {
+                        selector = "bv*[vcodec^=avc1]+ba[acodec^=mp4a]/bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b"
+                    }
+                    arguments += ["-f", selector, "--merge-output-format", "mp4"]
+                }
+                arguments.append(target)
+                process.arguments = arguments
+
+                let outputPipe = Pipe()
+                process.standardOutput = outputPipe
+                process.standardError = outputPipe
+                logHandle?.seekToEndOfFile()
+
+                var lastStateWrite = Date.distantPast
+                let stateQueue = DispatchQueue(label: "videograb.state")
+                let tailLock = NSLock()
+                var tailBuffer = ""
+                outputPipe.fileHandleForReading.readabilityHandler = { handle in
+                    let data = handle.availableData
+                    guard !data.isEmpty else { return }
+                    logHandle?.write(data)
+                    guard let text = String(data: data, encoding: .utf8) else { return }
+                    tailLock.lock()
+                    tailBuffer += text
+                    if tailBuffer.count > 8000 { tailBuffer = String(tailBuffer.suffix(8000)) }
+                    tailLock.unlock()
+                    for line in text.split(separator: "\n") {
+                        // yt-dlp progress lines look like: [download]  42.3% of ~ 12.3MiB at ...
+                        if line.contains("[download]") && line.contains("%"),
+                           let range = line.range(of: "[0-9]+(?:\\.[0-9]+)?%", options: .regularExpression),
+                           let pct = Double(line[range].dropLast()) {
+                            let now = Date()
+                            if now.timeIntervalSince(lastStateWrite) > 0.25 {
+                                lastStateWrite = now
+                                stateQueue.async {
+                                    self.writeState(["id": id, "format": format, "url": url.absoluteString,
+                                                     "status": "downloading", "progress": pct,
+                                                     "file": NSNull(), "error": NSNull()])
+                                }
                             }
                         }
                     }
                 }
-            }
 
-            do {
-                try process.run()
-                process.waitUntilExit()
-                outputPipe.fileHandleForReading.readabilityHandler = nil
-                let ok = process.terminationStatus == 0
-                if ok {
-                    let file = self.newestResultFile(in: dir, audioOnly: audioOnly, audioExt: audioExt)
-                    if let file { self.appendHistory(file: file, format: format, quality: quality, audioFormat: audioExt) }
-                    self.writeState(["id": id, "format": format, "url": url.absoluteString,
-                                     "status": "done", "progress": 100,
-                                     "file": file ?? NSNull(), "error": NSNull()])
-                    self.notify("VideoGrab", "Download finished.")
-                } else {
+                do {
+                    try process.run()
+                    process.waitUntilExit()
+                    outputPipe.fileHandleForReading.readabilityHandler = nil
+                    if process.terminationStatus == 0 {
+                        let file = self.newestResultFile(in: dir, audioOnly: audioOnly, audioExt: audioExt)
+                        if let file { self.appendHistory(file: file, format: format, quality: quality, audioFormat: audioExt) }
+                        self.writeState(["id": id, "format": format, "url": url.absoluteString,
+                                         "status": "done", "progress": 100,
+                                         "file": file ?? NSNull(), "error": NSNull()])
+                        self.notify("VideoGrab", "Download finished.")
+                        return (true, "")
+                    }
                     tailLock.lock()
                     let tail = tailBuffer
                     tailLock.unlock()
-                    let message = self.classifyError(tail)
-                    self.writeState(["id": id, "format": format, "url": url.absoluteString,
-                                     "status": "error", "progress": NSNull(), "file": NSNull(),
-                                     "error": message])
-                    self.notify("VideoGrab", message)
+                    return (false, tail)
+                } catch {
+                    return (false, "Could not start yt-dlp: \(error.localizedDescription)")
                 }
-            } catch {
-                self.writeState(["id": id, "format": format, "url": url.absoluteString,
-                                 "status": "error", "progress": NSNull(), "file": NSNull(),
-                                 "error": "Could not start yt-dlp: \(error.localizedDescription)"])
-                self.notify("VideoGrab", "Could not start yt-dlp: \(error.localizedDescription)")
             }
+
+            // First pass: let yt-dlp extract the page itself.
+            let first = attempt(url.absoluteString, nil, false)
+            if first.ok { return }
+
+            // Fallback: when the page embeds a signed HLS master manifest,
+            // retry against the manifest with yt-dlp's generic extractor.
+            if let source = Downloader.embeddedManifestSource(for: url) {
+                let second = attempt(source.manifest, source.title, true)
+                if second.ok { return }
+            }
+
+            let message = first.tail.hasPrefix("Could not start") ? first.tail : self.classifyError(first.tail)
+            self.writeState(["id": id, "format": format, "url": url.absoluteString,
+                             "status": "error", "progress": NSNull(), "file": NSNull(),
+                             "error": message])
+            self.notify("VideoGrab", message)
         }
     }
 
