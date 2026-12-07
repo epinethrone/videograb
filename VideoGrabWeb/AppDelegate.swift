@@ -212,6 +212,56 @@ final class Downloader: NSObject {
         return "Download failed. Open the log for details."
     }
 
+    /// Ensures an MP4 uses H.264 video (yuv420p) with AAC audio, the profile
+    /// upload targets accept; transcodes with FFmpeg when the download used a
+    /// different codec. Returns the (possibly replaced) file path.
+    private func normalizeForUpload(_ path: String, ffmpegDirectory: String, logHandle: FileHandle?) -> String {
+        let ffprobe = ffmpegDirectory + "/ffprobe"
+        let ffmpeg = ffmpegDirectory + "/ffmpeg"
+        guard FileManager.default.isExecutableFile(atPath: ffprobe),
+              FileManager.default.isExecutableFile(atPath: ffmpeg) else { return path }
+        let probe = Process()
+        probe.executableURL = URL(fileURLWithPath: ffprobe)
+        probe.arguments = ["-v", "error", "-select_streams", "v:0",
+                           "-show_entries", "stream=codec_name,pix_fmt", "-of", "csv=p=0", path]
+        let probeOut = Pipe()
+        probe.standardOutput = probeOut
+        probe.standardError = Pipe()
+        guard (try? probe.run()) != nil else { return path }
+        let probeData = probeOut.fileHandleForReading.readDataToEndOfFile()
+        probe.waitUntilExit()
+        let info = String(data: probeData, encoding: .utf8) ?? ""
+        let parts = info.trimmingCharacters(in: .whitespacesAndNewlines).split(separator: ",")
+        if parts.count >= 2, parts[0] == "h264", parts[1] == "yuv420p" { return path }
+        // Transcode to H.264/AAC yuv420p with faststart for upload targets.
+        let tmp = path + ".normalize.mp4"
+        let transcode = Process()
+        transcode.executableURL = URL(fileURLWithPath: ffmpeg)
+        transcode.arguments = ["-y", "-i", path,
+                               "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                               "-pix_fmt", "yuv420p",
+                               "-c:a", "aac", "-b:a", "160k",
+                               "-movflags", "+faststart", tmp]
+        if let logHandle {
+            transcode.standardOutput = logHandle
+            transcode.standardError = logHandle
+        } else {
+            let drain = Pipe()
+            transcode.standardOutput = drain
+            transcode.standardError = drain
+            drain.fileHandleForReading.readabilityHandler = { handle in _ = handle.availableData }
+        }
+        guard (try? transcode.run()) != nil else { return path }
+        transcode.waitUntilExit()
+        guard transcode.terminationStatus == 0, FileManager.default.fileExists(atPath: tmp) else {
+            try? FileManager.default.removeItem(atPath: tmp)
+            return path
+        }
+        try? FileManager.default.removeItem(atPath: path)
+        try? FileManager.default.moveItem(atPath: tmp, toPath: path)
+        return path
+    }
+
     private func newestResultFile(in dir: String, audioOnly: Bool, audioExt: String = "mp3") -> String? {
         let ext = audioOnly ? audioExt : "mp4"
         guard let items = try? FileManager.default.contentsOfDirectory(atPath: dir) else { return nil }
@@ -275,7 +325,7 @@ final class Downloader: NSObject {
         request.setValue("text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", forHTTPHeaderField: "Accept")
         request.setValue("en-US,en;q=0.9", forHTTPHeaderField: "Accept-Language")
         let semaphore = DispatchSemaphore(value: 0)
-        var found: (String, String)?
+        var found: (manifest: String, title: String)?
         URLSession.shared.dataTask(with: request) { data, response, error in
             defer { semaphore.signal() }
             guard let data,
@@ -289,7 +339,30 @@ final class Downloader: NSObject {
             found = (manifest, htmlUnescape(rawTitle))
         }.resume()
         _ = semaphore.wait(timeout: .now() + 25)
-        return found
+        guard var result = found else { return nil }
+        // Prefer an H.264 variant of the manifest when the site offers one:
+        // AV1/HEVC files are rejected by some upload targets.
+        if result.manifest.contains(".av1.mp4.m3u8") {
+            let candidate = result.manifest.replacingOccurrences(of: ".av1.mp4.m3u8", with: ".h264.mp4.m3u8")
+            if Downloader.urlReachable(candidate) { result.manifest = candidate }
+        }
+        return result
+    }
+
+    /// Quick reachability check for a manifest variant URL (Range probe).
+    private static func urlReachable(_ urlString: String) -> Bool {
+        guard let url = URL(string: urlString) else { return false }
+        var request = URLRequest(url: url, timeoutInterval: 10)
+        request.setValue("bytes=0-0", forHTTPHeaderField: "Range")
+        let semaphore = DispatchSemaphore(value: 0)
+        var ok = false
+        URLSession.shared.dataTask(with: request) { _, response, _ in
+            defer { semaphore.signal() }
+            let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+            ok = (status == 200 || status == 206)
+        }.resume()
+        _ = semaphore.wait(timeout: .now() + 12)
+        return ok
     }
 
     func download(_ url: URL, format: String = "mp4", quality: String = "best", audioFormat: String = "mp3") {
@@ -406,7 +479,10 @@ final class Downloader: NSObject {
                     process.waitUntilExit()
                     outputPipe.fileHandleForReading.readabilityHandler = nil
                     if process.terminationStatus == 0 {
-                        let file = self.newestResultFile(in: dir, audioOnly: audioOnly, audioExt: audioExt)
+                        var file = self.newestResultFile(in: dir, audioOnly: audioOnly, audioExt: audioExt)
+                        if let f = file, !audioOnly {
+                            file = self.normalizeForUpload(f, ffmpegDirectory: ffmpegDirectory, logHandle: logHandle)
+                        }
                         if let file { self.appendHistory(file: file, format: format, quality: quality, audioFormat: audioExt) }
                         self.writeState(["id": id, "format": format, "url": url.absoluteString,
                                          "status": "done", "progress": 100,
