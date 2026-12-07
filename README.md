@@ -1,16 +1,31 @@
 # VideoGrab
 
-A Safari toolbar extension that downloads the current page's video as MP4 or
-audio as MP3, using [yt-dlp](https://github.com/yt-dlp/yt-dlp) and FFmpeg.
+Download videos and audio straight from Safari on your Mac. One click on the
+toolbar icon saves the current page's video as an MP4 or its audio as an MP3,
+powered by [yt-dlp](https://github.com/yt-dlp/yt-dlp) and FFmpeg. Works with
+YouTube and every other site yt-dlp supports.
+
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![Platform](https://img.shields.io/badge/platform-macOS-lightgrey.svg)
+![Browser](https://img.shields.io/badge/browser-Safari-blue.svg)
 
 VideoGrab is two things: a small macOS helper app and a Safari web extension.
 The extension asks the helper for a download; the helper runs yt-dlp, shows
 progress in the toolbar popup, keeps a short history of recent downloads, and
 offers the finished file in Finder.
 
+## Features
+
+- One-click MP4 video or MP3 audio download from any page
+- yt-dlp under the hood: YouTube, Vimeo, X/Twitter, Twitch, news sites and hundreds more
+- Best-quality video and audio picked automatically and merged into a single playable MP4 (H.264 + AAC)
+- Recent downloads listed in the popup
+- Downloads land in `~/Downloads/VideoGrab`
+- Fully local: no accounts, no analytics, no servers
+
 ```
 VideoGrab
-├── VideoGrabWeb                  macOS helper app (untitled menu bar app)
+├── VideoGrabWeb                  macOS helper app (menu bar app)
 │   ├── AppDelegate.swift         app target: yt-dlp runner, state file, notifications
 │   └── ViewController.swift      web view that shows extension on/off state
 └── VideoGrabWeb Extension        Safari web extension
@@ -77,6 +92,33 @@ and fail silently. The extension target stays sandboxed.
   yt-dlp.
 - yt-dlp and FFmpeg are the only external processes involved.
 - Recent downloads are stored locally in the helper app's container.
+
+## FAQ
+
+### How do I download YouTube videos on a Mac?
+Open the video in Safari, click the VideoGrab toolbar icon and choose MP4.
+The video is saved as a playable MP4 in `~/Downloads/VideoGrab`.
+
+### Is there a yt-dlp GUI for Mac?
+VideoGrab is one: it wraps the yt-dlp command line in a Safari extension, so
+there is no terminal and no config file to edit.
+
+### Can I download only the audio as MP3?
+Yes. Choose MP3 in the popup and the audio track is extracted to a high
+quality MP3.
+
+### Why do I have to build it from source instead of downloading a ready app?
+Safari on macOS only loads Apple-signed extensions; ad-hoc or self-signed
+builds are rejected by the system. Building in Xcode with your free Apple ID
+signs it for your Mac only, which is also what keeps the extension private to
+you. See "Signing" above.
+
+### Does it work on sites other than YouTube?
+Any site yt-dlp supports: Vimeo, X/Twitter, Twitch, Instagram, news sites,
+and hundreds more.
+
+### Where do the downloads go?
+`~/Downloads/VideoGrab`, named after the video title.
 
 ## License
 
