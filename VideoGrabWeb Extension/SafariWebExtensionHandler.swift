@@ -7,24 +7,6 @@ import os.log
 // scheme. The download itself runs in the app, outside Safari.
 class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
 
-    /// Temporary diagnostics: append one line to the appex container log so the
-    /// status path can be inspected without Console.app.
-    static func debugLog(_ line: String) {
-        let path = NSHomeDirectory() + "/Library/Application Support/VideoGrab/appex.log"
-        let stamped = Date().description + " " + line + "\n"
-        guard let data = stamped.data(using: .utf8) else { return }
-        if let handle = FileHandle(forWritingAtPath: path) {
-            handle.seekToEndOfFile()
-            handle.write(data)
-            try? handle.close()
-        } else {
-            try? FileManager.default.createDirectory(
-                atPath: (path as NSString).deletingLastPathComponent,
-                withIntermediateDirectories: true)
-            try? data.write(to: URL(fileURLWithPath: path))
-        }
-    }
-
     func beginRequest(with context: NSExtensionContext) {
         let request = context.inputItems.first as? NSExtensionItem
 
@@ -34,45 +16,40 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         } else {
             message = request?.userInfo?["message"]
         }
-        os_log(.default, "VideoGrab: message from extension: %@", String(describing: message))
 
         var reply: [String: Any] = ["ok": true]
 
         if let dict = message as? [String: Any] {
             let type = dict["type"] as? String ?? "download"
-            if type == "status" {
+            if type == "init" || type == "status" {
                 // Sandboxed: NSHomeDirectory() is this appex's container, which is
                 // the only place it can read. The helper app writes the state there.
-                // A Downloads fallback keeps older builds working.
-                let candidates = [
-                    NSHomeDirectory() + "/Library/Application Support/VideoGrab/state.json",
-                    FileManager.default.homeDirectoryForCurrentUser
-                        .appendingPathComponent("Downloads/VideoGrab/state.json").path,
-                ]
-                var loaded = false
-                for statePath in candidates {
-                    guard let data = try? Data(contentsOf: URL(fileURLWithPath: statePath)),
-                          let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { continue }
+                // "init" answers status and history in one round trip, so the
+                // popover opens with a single native message.
+                let statePath = NSHomeDirectory() + "/Library/Application Support/VideoGrab/state.json"
+                var snapshot: [String: Any] = ["status": "idle"]
+                if let data = try? Data(contentsOf: URL(fileURLWithPath: statePath)),
+                   let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
                     // NSExtensionItem.userInfo must be property-list serializable;
                     // NSNull is not, and the app writes nulls for absent fields.
-                    var snapshot = obj.compactMapValues { $0 is NSNull ? nil : $0 }
+                    snapshot = obj.compactMapValues { $0 is NSNull ? nil : $0 }
                     // Age lets the popup tell a live download from a state file
                     // left behind by a finished or crashed run.
                     if let attrs = try? FileManager.default.attributesOfItem(atPath: statePath),
                        let modified = attrs[.modificationDate] as? Date {
                         snapshot["age"] = Date().timeIntervalSince(modified)
                     }
-                    reply = snapshot
-                    os_log(.default, "VideoGrab: status from %{public}@ = %{public}@",
-                           statePath, String(describing: reply["status"]))
-                    loaded = true
-                    break
                 }
-                if !loaded {
-                    reply = ["status": "idle"]
-                    os_log(.default, "VideoGrab: status idle (no readable state)")
+                reply = snapshot
+                if type == "init" {
+                    let historyPath = NSHomeDirectory() + "/Library/Application Support/VideoGrab/history.json"
+                    if let data = try? Data(contentsOf: URL(fileURLWithPath: historyPath)),
+                       let entries = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] {
+                        reply["entries"] = entries.map { $0.compactMapValues { $0 is NSNull ? nil : $0 } }
+                    } else {
+                        reply["entries"] = []
+                    }
                 }
-                Self.debugLog("status loaded=\(loaded) home=\(NSHomeDirectory()) reply=\(reply["status"] ?? "?")")
             } else if type == "clearHistory" {
                 // Forgets the list only; downloaded files stay in ~/Downloads/VideoGrab.
                 let path = NSHomeDirectory() + "/Library/Application Support/VideoGrab/history.json"

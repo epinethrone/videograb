@@ -194,6 +194,10 @@ async function loadHistory() {
     const reply = await browser.runtime.sendNativeMessage({ type: "history" });
     if (reply && Array.isArray(reply.entries)) entries = reply.entries;
   } catch (_) { return; }
+  renderHistory(entries);
+}
+
+function renderHistory(entries) {
   recentList.textContent = "";
   entries.slice(0, RECENT_LIMIT).forEach((entry) => {
     if (!entry || typeof entry.file !== "string") return;
@@ -445,6 +449,10 @@ async function resumeIfBusy() {
   try {
     state = await browser.runtime.sendNativeMessage({ type: "status" });
   } catch (_) { return; }
+  resumeFromState(state);
+}
+
+function resumeFromState(state) {
   if (!state || state.status !== "downloading") return;
   if (typeof state.age === "number" && state.age > 45) return;
   if (activeFormat) return;
@@ -452,6 +460,18 @@ async function resumeIfBusy() {
   if (typeof state.progress === "number") setProgress(state.progress);
   stopPoll();
   pollTimer = setInterval(pollStatus, 500);
+}
+
+// Opening the popover costs one native message: the helper answers status and
+// history together, so the popup paints with the right state immediately.
+async function init() {
+  let reply;
+  try {
+    reply = await browser.runtime.sendNativeMessage({ type: "init" });
+  } catch (_) { return; }
+  if (!reply) return;
+  renderHistory(Array.isArray(reply.entries) ? reply.entries : []);
+  resumeFromState(reply);
 }
 
 formatButtons.forEach((button) => {
@@ -472,5 +492,4 @@ audioSelect.addEventListener("change", () => {
 
 restorePrefs();
 syncDetails();
-loadHistory();
-resumeIfBusy();
+init();
