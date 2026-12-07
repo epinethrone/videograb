@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "VideoGrab",
+  "version": "1.4",
+  "description": "Download the current page's video as MP4 or audio as MP3 with yt-dlp.",
+  "icons": { "48": "icon-48.png", "96": "icon-96.png", "128": "icon-128.png" },
+  "action": {
+    "default_title": "Download video or audio",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icon-16.png", "32": "icon-32.png", "48": "icon-48.png", "96": "icon-96.png", "128": "icon-128.png" }
+  },
+  "permissions": ["activeTab", "tabs", "nativeMessaging"]
+}

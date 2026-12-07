@@ -1,0 +1,33 @@
+# Build products
+build/
+DerivedData/
+*.xcodeproj/xcuserdata/
+xcuserdata/
+
+# Xcode generated
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.moved-aside
+*.hgignore
+*.svn-info
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Icon?
+Thumbs.db
+
+# Xcode projects and archives
+*.ipa
+*.dSYM
+*.dSYM.zip
+*.xcarchive
+
+# Editor / misc
+*.swp
+*.swo
+*~

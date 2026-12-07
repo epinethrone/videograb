@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    color-scheme: light dark;
+    --vg-ink: light-dark(#1d1d1f, #f5f5f7);
+    --vg-muted: light-dark(rgba(60,60,67,.72), rgba(235,235,245,.62));
+    --vg-line: light-dark(rgba(60,60,67,.14), rgba(255,255,255,.16));
+    --vg-panel: light-dark(rgba(118,118,128,.10), rgba(255,255,255,.085));
+    --vg-panel-hover: light-dark(rgba(118,118,128,.14), rgba(255,255,255,.11));
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    width: 366px;
+    min-height: 250px;
+    margin: 0;
+    padding: 20px;
+    overflow: hidden;
+    color: var(--vg-ink);
+    background: light-dark(rgba(255,255,255,.52), rgba(30,30,32,.46));
+    border: 1px solid var(--vg-line);
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.16);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    font-size: 13px;
+    -webkit-font-smoothing: antialiased;
+    backdrop-filter: blur(30px) saturate(150%);
+  }
+
+  header { padding: 1px 2px 15px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark { width: 25px; height: 25px; color: var(--vg-ink); opacity: .9; }
+  .brand-mark svg { display: block; }
+  h1 { margin: 0; font-size: 25px; font-weight: 700; letter-spacing: -.68px; line-height: 1.05; }
+
+  /* One card per format. The clicked card becomes the download card. */
+  .formats { display: flex; flex-direction: column; margin-bottom: -8px; }
+  .format-row {
+    position: relative;
+    margin-bottom: 8px;
+    overflow: hidden;
+    border: 1px solid var(--vg-line);
+    border-radius: 12px;
+    background: var(--vg-panel);
+    transition: background-color .15s ease, border-color .15s ease;
+  }
+  .format-row:not(.is-busy):not(.is-done):not(.is-locked):hover { background: var(--vg-panel-hover); }
+  /* The idle card stays exactly where it is while the other one downloads. */
+  .format-row.is-locked { opacity: .5; }
+  .format-row.is-locked:hover { background: var(--vg-panel); }
+
+  .row-main {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 61px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 0;
+    color: var(--vg-ink);
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .row-main:hover:not(:disabled), .row-main:active:not(:disabled) { background: transparent; transform: none; }
+  .row-main:focus-visible { outline: 2px solid var(--vg-ink); outline-offset: -3px; border-radius: 12px; }
+  .row-main:disabled { cursor: default; opacity: 1; }
+
+  .format {
+    display: grid;
+    place-items: center;
+    width: 37px;
+    height: 37px;
+    margin-right: 11px;
+    flex: 0 0 auto;
+    border: 1px solid var(--vg-line);
+    border-radius: 10px;
+    color: var(--vg-ink);
+    background: var(--vg-panel-hover);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .28px;
+  }
+
+  .copy { display: grid; gap: 1px; flex: 1 1 auto; min-width: 0; }
+  .title { font-size: 14px; font-weight: 600; letter-spacing: -.15px; }
+  .detail { color: var(--vg-muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Chevron, percent and tick share one slot so the row never shifts width. */
+  .trailing { position: relative; display: grid; place-items: center; width: 24px; margin-left: 8px; flex: 0 0 auto; color: var(--vg-muted); }
+  .trailing > * { grid-area: 1 / 1; transition: opacity .16s ease; }
+  .chevron { font-size: 18px; font-weight: 300; line-height: 1; }
+  .percent { color: var(--vg-ink); font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; opacity: 0; }
+  .tick { display: grid; place-items: center; opacity: 0; }
+  .format-row.is-busy .chevron, .format-row.is-done .chevron { opacity: 0; }
+  .format-row.is-busy .percent { opacity: 1; }
+  .format-row.is-done .percent { opacity: 0; }
+  .format-row.is-done .tick { opacity: 1; }
+
+  /* A hairline along the bottom edge of the card, the only progress chrome. */
+  .row-track { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; opacity: 0; background: var(--vg-line); transition: opacity .2s ease; }
+  .row-track .fill { display: block; width: 0; height: 100%; background: var(--vg-ink); opacity: .75; transition: width .12s linear; }
+  .format-row.is-busy .row-track, .format-row.is-done .row-track { opacity: 1; }
+
+  .text-button {
+    min-height: 0;
+    margin: 12px 0 0;
+    padding: 0;
+    border: 0;
+    color: var(--vg-muted);
+    background: transparent;
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .text-button:hover:not(:disabled) { color: var(--vg-ink); }
+  .text-button:focus-visible { outline: 2px solid var(--vg-ink); outline-offset: 2px; border-radius: 4px; }
+  .text-button:disabled { opacity: .45; cursor: default; }
+
+  /* Quality and audio pickers sit under the cards. */
+  .options { display: flex; gap: 8px; margin-top: 8px; }
+  .pick { display: flex; flex: 1 1 0; align-items: center; justify-content: space-between; gap: 6px; min-height: 35px; padding: 4px 5px 4px 11px; border: 1px solid var(--vg-line); border-radius: 10px; background: var(--vg-panel); }
+  .pick-label { color: var(--vg-muted); font-size: 11px; letter-spacing: -.1px; }
+  .pick select { min-width: 0; max-width: 104px; margin: 0; padding: 5px 21px 5px 8px; border: 1px solid var(--vg-line); border-radius: 7px; color: var(--vg-ink); background-color: var(--vg-panel-hover); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%238b8b90' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 4.6 3 2.9 3-2.9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 5px center; background-size: 10px; font-family: inherit; font-size: 11px; font-weight: 500; -webkit-appearance: none; appearance: none; cursor: pointer; }
+  /* Safari draws a heavy white focus ring around a focused select; the picker
+     box already frames it, so the ring is suppressed. */
+  .pick select:focus, .pick select:focus-visible, .pick select:active { outline: none; box-shadow: none; }
+
+  [hidden] { display: none !important; }
+
+  #status { display: flex; align-items: center; gap: 7px; min-height: 0; margin: 14px 3px 0; color: var(--vg-muted); font-size: 11px; line-height: 1.4; text-align: left; }
+  #status::before { width: 13px; height: 13px; flex: 0 0 auto; content: ""; background: currentColor; opacity: .55; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7.5h6l1.8 2H21v8.2c0 .7-.6 1.3-1.3 1.3H4.3c-.7 0-1.3-.6-1.3-1.3z'/%3E%3C/svg%3E") center/contain no-repeat; }
+  #status:empty::before { display: none; }
+  #status.is-error { color: var(--vg-ink); }
+  #status.is-error::before { opacity: .75; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.8v4.7'/%3E%3Cpath d='M12 16.1h.01'/%3E%3C/svg%3E") center/contain no-repeat; }
+
+  /* Recent downloads. Reveals the file the same way Show in Finder does. */
+  .recent { margin-top: 15px; padding-top: 12px; border-top: 1px solid var(--vg-line); }
+  .recent-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 3px 4px; }
+  .recent h2 { margin: 0; color: var(--vg-muted); font-size: 10px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; }
+  /* Needs the extra specificity: ".recent button" styles every button here. */
+  .recent .recent-clear { flex: 0 0 auto; width: auto; min-height: 0; margin: 0 0 0 auto; padding: 2px 3px; border: 0; border-radius: 6px; color: var(--vg-muted); background: transparent; font-family: inherit; font-size: 10px; font-weight: 400; letter-spacing: .2px; line-height: 1.2; text-align: right; cursor: pointer; }
+  .recent .recent-clear:hover:not(:disabled), .recent .recent-clear:active:not(:disabled),
+  .recent .recent-clear:focus-visible { background: transparent; border-color: transparent; transform: none; color: var(--vg-ink); }
+  .recent .recent-clear:focus-visible { outline: 2px solid var(--vg-ink); outline-offset: 1px; }
+  .recent ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; margin: 0; padding: 0; list-style: none; transition: height .28s cubic-bezier(.32,.72,0,1); }
+  .recent ul li { transition: opacity .16s ease, transform .16s ease; }
+  .recent.is-clearing ul li { opacity: 0; transform: translateY(-3px); }
+  .recent.is-clearing .recent-clear { opacity: 0; }
+  .recent button { display: flex; align-items: baseline; gap: 8px; width: 100%; min-width: 0; min-height: 0; padding: 6px 3px; border: 0; border-radius: 7px; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+  .recent button:hover:not(:disabled), .recent button:active:not(:disabled),
+  .recent button:focus-visible { background: transparent; border-color: transparent; transform: none; }
+  .recent button:hover:not(:disabled) .name { color: var(--vg-ink); opacity: .72; }
+  .recent .name { flex: 1 1 auto; min-width: 0; overflow: hidden; color: var(--vg-ink); font-size: 11.5px; text-overflow: ellipsis; white-space: nowrap; }
+  .recent .meta { flex: 0 0 auto; color: var(--vg-muted); font-size: 10px; }
+  .recent-empty { margin: 1px 3px 0; color: var(--vg-muted); font-size: 11px; opacity: .85; transition: height .28s cubic-bezier(.32,.72,0,1), opacity .2s ease; }
+  .recent .recent-clear { transition: opacity .16s ease; }
+  .recent .recent-clear:disabled { opacity: .35; cursor: default; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .format-row, .trailing > *, .row-track, .row-track .fill,
+    .recent ul, .recent ul li, .recent-empty, .recent .recent-clear { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m8 10 4 4 4-4"/><path d="M5 16v3.1c0 .5.4.9.9.9h12.2c.5 0 .9-.4.9-.9V16"/></svg></span><h1>VideoGrab</h1></div>
+  </header>
+
+  <div class="formats" role="group" aria-label="Choose download format">
+    <div class="format-row" id="row-mp4">
+      <button class="row-main" id="mp4" type="button" aria-label="Download video">
+        <span class="format">MP4</span>
+        <span class="copy"><span class="title">Video</span><span class="detail" id="video-detail">Best available video and audio</span></span>
+        <span class="trailing" aria-hidden="true"><span class="chevron">›</span><span class="percent">0%</span><span class="tick"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 6.5 2.6 2.6L10 3.5"/></svg></span></span>
+      </button>
+      <span class="row-track" aria-hidden="true"><span class="fill"></span></span>
+    </div>
+    <div class="format-row audio" id="row-mp3">
+      <button class="row-main" id="mp3" type="button" aria-label="Download audio">
+        <span class="format" id="audio-badge">MP3</span>
+        <span class="copy"><span class="title">Audio</span><span class="detail" id="audio-detail">High-quality MP3 file</span></span>
+        <span class="trailing" aria-hidden="true"><span class="chevron">›</span><span class="percent">0%</span><span class="tick"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 6.5 2.6 2.6L10 3.5"/></svg></span></span>
+      </button>
+      <span class="row-track" aria-hidden="true"><span class="fill"></span></span>
+    </div>
+  </div>
+
+  <div class="options">
+    <label class="pick"><span class="pick-label">Quality</span><select id="quality" aria-label="Video quality"><option value="best">Best</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option></select></label>
+    <label class="pick"><span class="pick-label">Audio</span><select id="audio" aria-label="Audio format"><option value="mp3">MP3</option><option value="m4a">M4A</option><option value="flac">FLAC</option></select></label>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+  <button class="text-button" id="show-log" type="button" hidden>Show log</button>
+
+  <section class="recent" id="recent" aria-label="Recent downloads">
+    <div class="recent-head"><h2>Recent</h2><button class="recent-clear" id="clear-recent" type="button" hidden>Clear</button></div>
+    <ul id="recent-list"></ul>
+    <p class="recent-empty" id="recent-empty" hidden>Downloads appear here</p>
+  </section>
+
+  <script src="popup.js"></script>
+</body>
+</html>
