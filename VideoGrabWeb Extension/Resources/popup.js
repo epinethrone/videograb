@@ -1,6 +1,7 @@
 const body = document.body;
 const statusEl = document.getElementById("status");
 const showLogButton = document.getElementById("show-log");
+const cancelButton = document.getElementById("cancel-download");
 const qualitySelect = document.getElementById("quality");
 const audioSelect = document.getElementById("audio");
 const videoDetail = document.getElementById("video-detail");
@@ -324,6 +325,7 @@ function enterBusy(format, animateIt, detailText) {
   row.classList.add("is-busy");
   shape.main.disabled = true;
   startProgress();
+  cancelButton.hidden = false;
   if (detailText) setText(shape.detail, detailText, animateIt);
   const otherShape = parts(other);
   other.classList.add("is-locked");
@@ -348,6 +350,7 @@ function showChooser() {
   }
 
   activeFormat = null;
+  cancelButton.hidden = true;
   [rowOf("mp4"), rowOf("mp3")].forEach((each) => {
     each.hidden = false;
     each.classList.remove("is-locked");
@@ -385,6 +388,7 @@ function showDone(state) {
   other.classList.remove("is-locked");
   parts(other).main.disabled = false;
   shape.main.disabled = false;
+  cancelButton.hidden = true;
   loadHistory();
 }
 
@@ -406,6 +410,9 @@ async function pollStatus() {
   } else if (state.status === "error") {
     showChooser();
     setStatus(typeof state.error === "string" ? state.error : "Download failed. Open the log for details.", true);
+  } else if (state.status === "cancelled") {
+    showChooser();
+    setStatus("Download cancelled.", false);
   }
 }
 
@@ -480,6 +487,11 @@ formatButtons.forEach((button) => {
 clearRecentButton.addEventListener("click", clearRecent);
 showLogButton.addEventListener("click", async () => {
   try { await browser.runtime.sendNativeMessage({ type: "revealLog" }); } catch (_) {}
+});
+cancelButton.addEventListener("click", async () => {
+  cancelButton.hidden = true;
+  setStatus("Cancelling…", false);
+  try { await browser.runtime.sendNativeMessage({ type: "cancel" }); } catch (_) {}
 });
 qualitySelect.addEventListener("change", () => {
   localStorage.setItem(PREFS.quality, qualitySelect.value);
