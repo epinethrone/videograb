@@ -15,7 +15,9 @@ toolbar icon saves the current page's video as an MP4 or its audio as an MP3.
 - Best quality picked automatically, merged into a single playable MP4 (H.264 + AAC)
 - Recent downloads listed in the popup
 - Downloads land in `~/Downloads/VideoGrab`
-- Fully local and private: no accounts, no analytics, no servers
+- Fully local and private: no accounts, no analytics, no servers of our own
+  (see Privacy in the README — the HLS fallback fetches the page itself,
+  same-host only)
 
 ## Get it
 
