@@ -1,0 +1,21 @@
+# SwiftLint: keep the rules that catch real bugs, not style wars.
+disabled_rules:
+  - line_length
+  - trailing_whitespace
+opt_in_rules:
+  - empty_count
+  - explicit_init
+  - redundant_nil_coalescing
+identifier_name:
+  min_length: 2
+  excluded:
+    - id
+    - url
+type_body_length:
+  warning: 400
+  error: 600
+file_length:
+  warning: 600
+  error: 1000
+excluded:
+  - VideoGrabWebTests
