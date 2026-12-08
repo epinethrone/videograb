@@ -8,8 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		C8B9605F30C6470E00ED5E99 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8B9605E30C6470E00ED5E99 /* AppDelegate.swift */; };
+		A20000000000000000000002 /* Downloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* Downloader.swift */; };
+		A20000000000000000000011 /* VideoGrabValidationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* VideoGrabValidationTests.swift */; };
 		C8B9607030C6470F00ED5E99 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C8B9606F30C6470F00ED5E99 /* Assets.xcassets */; };
-		A10000000000000000000010 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000F /* AppIcon.icns */; };
 		C8B9607730C6470F00ED5E99 /* VideoGrabWeb Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C8B9607630C6470F00ED5E99 /* VideoGrabWeb Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		C8B9607C30C6470F00ED5E99 /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8B9607B30C6470F00ED5E99 /* SafariWebExtensionHandler.swift */; };
 		C8B9608B30C6470F00ED5E99 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = C8B9608930C6470F00ED5E99 /* manifest.json */; };
@@ -30,6 +31,13 @@
 			remoteGlobalIDString = C8B9607530C6470F00ED5E99;
 			remoteInfo = "VideoGrabWeb Extension";
 		};
+		A20000000000000000000016 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C8B9605330C6470E00ED5E99 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C8B9605A30C6470E00ED5E99;
+			remoteInfo = VideoGrabWeb;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -47,8 +55,10 @@
 /* Begin PBXFileReference section */
 		C8B9605B30C6470E00ED5E99 /* VideoGrabWeb.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VideoGrabWeb.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C8B9605E30C6470E00ED5E99 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		A20000000000000000000001 /* Downloader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Downloader.swift; sourceTree = "<group>"; };
+		A20000000000000000000010 /* VideoGrabValidationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoGrabValidationTests.swift; sourceTree = "<group>"; };
+		A2000000000000000000001B /* VideoGrabWebTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VideoGrabWebTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C8B9606F30C6470F00ED5E99 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		A1000000000000000000000F /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = file.icns; path = AppIcon.icns; sourceTree = "<group>"; };
 		C8B9607130C6470F00ED5E99 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		C8B9607630C6470F00ED5E99 /* VideoGrabWeb Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "VideoGrabWeb Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		C8B9607B30C6470F00ED5E99 /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
@@ -69,6 +79,11 @@
 			files = (
 			);
 		};
+		A20000000000000000000015 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
 		C8B9607330C6470F00ED5E99 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
@@ -82,6 +97,7 @@
 			children = (
 				C8B9605D30C6470E00ED5E99 /* VideoGrabWeb */,
 				C8B9607A30C6470F00ED5E99 /* VideoGrabWeb Extension */,
+				A20000000000000000000012 /* VideoGrabWebTests */,
 				C8B9605C30C6470E00ED5E99 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -91,6 +107,7 @@
 			children = (
 				C8B9605B30C6470E00ED5E99 /* VideoGrabWeb.app */,
 				C8B9607630C6470F00ED5E99 /* VideoGrabWeb Extension.appex */,
+				A2000000000000000000001B /* VideoGrabWebTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -99,12 +116,20 @@
 			isa = PBXGroup;
 			children = (
 				C8B9605E30C6470E00ED5E99 /* AppDelegate.swift */,
+				A20000000000000000000001 /* Downloader.swift */,
 				C8B9606F30C6470F00ED5E99 /* Assets.xcassets */,
-				A1000000000000000000000F /* AppIcon.icns */,
 				C8B9607130C6470F00ED5E99 /* Info.plist */,
 				C8B9606030C6470E00ED5E99 /* Resources */,
 			);
 			path = VideoGrabWeb;
+			sourceTree = "<group>";
+		};
+		A20000000000000000000012 /* VideoGrabWebTests */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000010 /* VideoGrabValidationTests.swift */,
+			);
+			path = VideoGrabWebTests;
 			sourceTree = "<group>";
 		};
 		C8B9606030C6470E00ED5E99 /* Resources */ = {
@@ -177,6 +202,23 @@
 			productReference = C8B9607630C6470F00ED5E99 /* VideoGrabWeb Extension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		A20000000000000000000013 /* VideoGrabWebTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A2000000000000000000001A /* Build configuration list for PBXNativeTarget "VideoGrabWebTests" */;
+			buildPhases = (
+				A20000000000000000000014 /* Sources */,
+				A20000000000000000000015 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A20000000000000000000017 /* PBXTargetDependency */,
+			);
+			name = VideoGrabWebTests;
+			productName = VideoGrabWebTests;
+			productReference = A2000000000000000000001B /* VideoGrabWebTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -211,6 +253,7 @@
 			targets = (
 				C8B9605A30C6470E00ED5E99 /* VideoGrabWeb */,
 				C8B9607530C6470F00ED5E99 /* VideoGrabWeb Extension */,
+				A20000000000000000000013 /* VideoGrabWebTests */,
 			);
 		};
 /* End PBXProject section */
@@ -220,7 +263,6 @@
 			isa = PBXResourcesBuildPhase;
 			files = (
 				C8B9607030C6470F00ED5E99 /* Assets.xcassets in Resources */,
-				A10000000000000000000010 /* AppIcon.icns in Resources */,
 			);
 		};
 		C8B9607430C6470F00ED5E99 /* Resources */ = {
@@ -243,6 +285,13 @@
 			isa = PBXSourcesBuildPhase;
 			files = (
 				C8B9605F30C6470E00ED5E99 /* AppDelegate.swift in Sources */,
+				A20000000000000000000002 /* Downloader.swift in Sources */,
+			);
+		};
+		A20000000000000000000014 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+				A20000000000000000000011 /* VideoGrabValidationTests.swift in Sources */,
 			);
 		};
 		C8B9607230C6470F00ED5E99 /* Sources */ = {
@@ -258,6 +307,11 @@
 			isa = PBXTargetDependency;
 			target = C8B9607530C6470F00ED5E99 /* VideoGrabWeb Extension */;
 			targetProxy = C8B9607830C6470F00ED5E99 /* PBXContainerItemProxy */;
+		};
+		A20000000000000000000017 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C8B9605A30C6470E00ED5E99 /* VideoGrabWeb */;
+			targetProxy = A20000000000000000000016 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -318,7 +372,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -375,7 +429,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = macosx;
@@ -388,7 +442,7 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CODE_SIGN_IDENTITY = "Apple Development";
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
@@ -401,7 +455,7 @@
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = 1.4;
 				OTHER_LDFLAGS = (
 					"-framework",
@@ -423,7 +477,7 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CODE_SIGN_IDENTITY = "Apple Development";
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
@@ -436,7 +490,7 @@
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = 1.4;
 				OTHER_LDFLAGS = (
 					"-framework",
@@ -461,7 +515,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
@@ -476,6 +530,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = 1.4;
 				OTHER_LDFLAGS = (
 					"-framework",
@@ -503,7 +558,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
@@ -518,6 +573,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = 1.4;
 				OTHER_LDFLAGS = (
 					"-framework",
@@ -534,6 +590,56 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		A20000000000000000000018 /* Debug configuration for PBXNativeTarget "VideoGrabWebTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CURRENT_PROJECT_VERSION = 4;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = VideoGrabWebTests;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.epinethrone.videograb.Tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/VideoGrabWeb.app/Contents/MacOS/VideoGrabWeb";
+			};
+			name = Debug;
+		};
+		A20000000000000000000019 /* Release configuration for PBXNativeTarget "VideoGrabWebTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CURRENT_PROJECT_VERSION = 4;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = VideoGrabWebTests;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.epinethrone.videograb.Tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/VideoGrabWeb.app/Contents/MacOS/VideoGrabWeb";
 			};
 			name = Release;
 		};
@@ -561,6 +667,14 @@
 			buildConfigurations = (
 				C8B9608530C6470F00ED5E99 /* Debug configuration for PBXNativeTarget "VideoGrabWeb" */,
 				C8B9608630C6470F00ED5E99 /* Release configuration for PBXNativeTarget "VideoGrabWeb" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		A2000000000000000000001A /* Build configuration list for PBXNativeTarget "VideoGrabWebTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A20000000000000000000018 /* Debug configuration for PBXNativeTarget "VideoGrabWebTests" */,
+				A20000000000000000000019 /* Release configuration for PBXNativeTarget "VideoGrabWebTests" */,
 			);
 			defaultConfigurationName = Release;
 		};

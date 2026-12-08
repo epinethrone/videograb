@@ -21,7 +21,16 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
 
         if let dict = message as? [String: Any] {
             let type = dict["type"] as? String ?? "download"
-            if type == "init" || type == "status" {
+            if type == "cancel" {
+                // Forward to the helper; it terminates the running process.
+                var comps = URLComponents()
+                comps.scheme = "videograb"
+                comps.host = "cancel"
+                if let schemeURL = comps.url {
+                    NSWorkspace.shared.open(schemeURL,
+                                            configuration: { let c = NSWorkspace.OpenConfiguration(); c.activates = false; return c }())
+                }
+            } else if type == "init" || type == "status" {
                 // Sandboxed: NSHomeDirectory() is this appex's container, which is
                 // the only place it can read. The helper app writes the state there.
                 // "init" answers status and history in one round trip, so the
@@ -52,8 +61,9 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
                 }
             } else if type == "clearHistory" {
                 // Forgets the list only; downloaded files stay in ~/Downloads/VideoGrab.
+                // Atomic write, so a crash cannot leave a half-written file.
                 let path = NSHomeDirectory() + "/Library/Application Support/VideoGrab/history.json"
-                let cleared = (try? Data("[]".utf8).write(to: URL(fileURLWithPath: path))) != nil
+                let cleared = (try? Data("[]".utf8).write(to: URL(fileURLWithPath: path), options: [.atomic])) != nil
                 reply = ["ok": cleared, "entries": []]
             } else if type == "revealLog" {
                 var comps = URLComponents()
@@ -84,7 +94,17 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
                     NSWorkspace.shared.open(schemeURL,
                                             configuration: { let c = NSWorkspace.OpenConfiguration(); c.activates = false; return c }())
                 }
-            } else if let urlString = dict["url"] as? String {
+            } else if let urlString = dict["url"] as? String,
+                      let pageURL = URL(string: urlString),
+                      let scheme = pageURL.scheme?.lowercased(),
+                      (scheme == "http" || scheme == "https"),
+                      let host = pageURL.host, !host.isEmpty,
+                      host.lowercased() != "localhost", !host.lowercased().hasSuffix(".local"),
+                      !host.hasPrefix("127."), !host.hasPrefix("10."),
+                      !host.hasPrefix("192.168."), !host.hasPrefix("169.254.") {
+                // Defence in depth: the helper re-validates this too, because
+                // videograb:// can be opened directly, bypassing the popup.
+                // Private / loopback hosts are rejected here as well.
                 let format = (dict["format"] as? String) == "mp3" ? "mp3" : "mp4"
                 // Quality is a height cap ("best", "1080", "720" ...) for video;
                 // audio is a container ("mp3", "m4a", "flac") for audio downloads.

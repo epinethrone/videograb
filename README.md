@@ -21,17 +21,17 @@ offers the finished file in Finder.
 - Best-quality video and audio picked automatically and merged into a single playable MP4 (H.264 + AAC)
 - Recent downloads listed in the popup
 - Downloads land in `~/Downloads/VideoGrab`
-- Fully local: no accounts, no analytics, no servers
+- Downloads are capped at 4 GB, need at least 2 GB free, run one at a time, and can be cancelled
+- Fully local: no accounts, no analytics, no servers of our own (see Privacy)
 
 ```
 VideoGrab
 ├── VideoGrabWeb                  macOS helper app (menu bar app)
-│   ├── AppDelegate.swift         app target: yt-dlp runner, state file, notifications
-│   └── ViewController.swift      web view that shows extension on/off state
+│   ├── AppDelegate.swift         app target: menu bar, videograb:// handling, Finder reveal
+│   └── Downloader.swift          yt-dlp runner, queue, state/history, manifest fallback
 └── VideoGrabWeb Extension        Safari web extension
     ├── manifest.json             Manifest V3
-    ├── background.js             receives the page URL from the popup
-    ├── popup.html / popup.js     MP4 / MP3 cards, quality and audio pickers
+    ├── popup.html / popup.js     MP4 / MP3 cards, quality and audio pickers, cancel
     └── SafariWebExtensionHandler.swift   appex: message to app handoff
 ```
 
@@ -47,10 +47,12 @@ current page, and lists recent downloads below.
 
 ## Requirements
 
-- macOS with Safari
+- macOS 13 or newer with Safari
 - Xcode 16 or newer (with the Swift toolchain it builds with)
 - A free Apple ID
-- Homebrew
+- Homebrew, with yt-dlp 2024.01.01 or newer and FFmpeg 5 or newer
+  (`brew install yt-dlp ffmpeg`); VideoGrab checks the versions on launch
+  and refuses to run a missing or too-old binary.
 
 ## Install
 
@@ -87,11 +89,14 @@ and fail silently. The extension target stays sandboxed.
 
 ## Privacy
 
-- No analytics, no accounts, no network calls of our own.
-- The only network traffic is the page URL you choose to download, sent to
-  yt-dlp.
+- No analytics, no accounts, no servers of our own.
+- The page URL you choose to download is sent to yt-dlp, which fetches it.
+  If yt-dlp cannot decode a page, VideoGrab itself also fetches that page
+  once, to look for a same-host HLS manifest in a `<link>` tag — that is
+  our own network call, and it only ever goes to the page's own host.
 - yt-dlp and FFmpeg are the only external processes involved.
 - Recent downloads are stored locally in the helper app's container.
+- Download notifications do not include the page URL.
 
 ## FAQ
 
@@ -127,13 +132,38 @@ MIT. See [LICENSE](LICENSE).
 ## Notes for people rebuilding the project
 
 - The bundle identifier used here is `com.epinethrone.videograb` for the app
-  and `com.epinethrone.videograb.Extension` for the extension. The extension
-  ID is compiled into `ViewController.swift` and `AppDelegate.swift`
-  (which reads the helper state from the extension's container), so change it
-  in all three places if you rename it.
+  and `com.epinethrone.videograb.Extension` for the extension. It lives in
+  one place in code, `VideoGrabConfig` in `Downloader.swift`; change it
+  there and in the Xcode project (`PRODUCT_BUNDLE_IDENTIFIER`) if you rename it.
 - `ENABLE_APP_SANDBOX = NO` on the app target and `YES` on the extension target
   is intentional, not an oversight.
 - The extension resources are referenced individually in the pbxproj
   (build phase, file reference and group). Adding a new file to the extension
   requires adding it to all of those, or it will build and then be missing
   from the app bundle.
+
+## Limits and safety
+
+- Only public `http`/`https` URLs are downloaded. `file:` URLs, localhost,
+  private-network hosts, and URLs with embedded credentials are rejected,
+  both in the extension and in the helper — `videograb://` links can be
+  opened by any app or website, so the helper re-validates them.
+- "Show in Finder" only reveals files inside `~/Downloads/VideoGrab`.
+- One download runs at a time; further requests are queued. Each download
+  runs in its own work folder, and the finished file is moved into
+  `~/Downloads/VideoGrab` (with a `(2)` suffix on a name collision).
+- Downloads are capped at 4 GB (`--max-filesize`, see `VideoGrabConfig`
+  in `Downloader.swift`) and need at least 2 GB free. Downloads time out
+  after 30 minutes, transcoding after 10 minutes, and Cancel terminates
+  the running yt-dlp / FFmpeg process.
+- `last-run.log` is rotated when it passes 5 MB (`last-run.log.1`).
+
+## Distribution (not done yet)
+
+This project builds and signs with a free Apple ID for your own Mac only.
+For a distributable release you still need, in order: a paid Apple
+Developer account, Developer ID signing, notarization (`notarytool`),
+and a signed `.dmg` / `.zip` — none of that is set up in this repo yet.
+The app target is `ENABLE_HARDENED_RUNTIME = YES`, which is a prerequisite,
+but the app is unsandboxed by design (it spawns yt-dlp and writes to
+`~/Downloads`), so notarization will need that justified in review.

@@ -31,3 +31,10 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+# VideoGrab runtime files (never commit a user's downloads or logs)
+last-run.log
+last-run.log.1
+state.json
+history.json
+.work-*/
